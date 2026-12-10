@@ -1,0 +1,54 @@
+# Basis-setup: Ollama + Open WebUI + Whisper (spraak→tekst) + Piper (tekst→spraak)
+# GPU-keuze staat in .env (COMPOSE_FILE). Zie README.md.
+
+services:
+  ollama:
+    image: ollama/ollama:${OLLAMA_TAG:-latest}
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=30m
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "${WEBUI_PORT:-3000}:8080"
+    volumes:
+      - open-webui:/app/backend/data
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_NAME=${WEBUI_NAME:-AI Server}
+
+  whisper:
+    image: rhasspy/wyoming-whisper:latest
+    container_name: whisper
+    restart: unless-stopped
+    command: --model ${WHISPER_MODEL:-small-int8} --language ${WHISPER_LANGUAGE:-nl}
+    ports:
+      - "10300:10300"
+    volumes:
+      - whisper:/data
+
+  piper:
+    image: rhasspy/wyoming-piper:latest
+    container_name: piper
+    restart: unless-stopped
+    command: --voice ${PIPER_VOICE:-nl_NL-mls-medium}
+    ports:
+      - "10200:10200"
+    volumes:
+      - piper:/data
+
+volumes:
+  ollama:
+  open-webui:
+  whisper:
+  piper:

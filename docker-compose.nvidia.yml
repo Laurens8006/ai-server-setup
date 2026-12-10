@@ -1,0 +1,10 @@
+# NVIDIA-GPU voor Ollama. Vereist: NVIDIA-driver + nvidia-container-toolkit op de host.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

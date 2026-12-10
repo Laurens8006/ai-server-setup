@@ -1,0 +1,13 @@
+# AMD-GPU (ROCm) voor Ollama. Vereist: recente Linux-kernel met amdgpu-driver.
+services:
+  ollama:
+    image: ollama/ollama:rocm
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - video
+      - render
+    # Alleen nodig als je kaart niet officieel door ROCm wordt ondersteund (zie README):
+    # environment:
+    #   - HSA_OVERRIDE_GFX_VERSION=11.0.0
